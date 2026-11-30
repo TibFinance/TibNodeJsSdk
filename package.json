@@ -1,9 +1,9 @@
 {
   "name": "tib-finance",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "Node.js SDK for the TIB Finance payment processing API",
   "main": "tib-finance/ServerCaller.js",
-  "license": "MIT",
+  "license": "MIT AND CPOL-1.02",
   "author": "TIB Finance",
   "homepage": "https://doc.tib.finance",
   "repository": {

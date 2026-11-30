@@ -83,6 +83,10 @@ This SDK provides access to **71 API methods** for payment processing, merchant 
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+`tib-finance/security.min.cjs` is not covered by the MIT License above. It is a modified copy of the Jocys.com JavaScript.NET Classes (Copyright (c) 2007 Evaldas Jocys), licensed under the Code Project Open License (CPOL) 1.02 (https://spdx.org/licenses/CPOL-1.02.html). It also contains code under other licenses: AES, Copyright 2005 Herbert Hanewinkel, www.haneWIN.de (its own permissive license); SHA-1, Copyright Paul Johnston 2000-2002, and Base64, Copyright (c) 2004 Mikael Grev, MiG InfoCom AB (BSD License); parts from Mono, (C) 2002, 2003 Motus Technologies Inc. and Copyright (C) 2004-2005 Novell, Inc., and from the Microsoft .NET Framework, Copyright (c) Microsoft Corporation (MIT License); and Leemon Baird's Big Integer Library (public domain). The full notices and license texts are in the comment at the top of that file.
+
+The CPOL has conditions that the MIT License does not have. Among them: the file may not be sold on its own or sublicensed, its warranty disclaimer must be passed on with every copy, it may not be used for illegal, immoral or improper purposes, and it has an indemnity clause. Read the license before you redistribute the file. If you redistribute it, for example from a web site or inside an application bundle, keep the comment at the top of the file (it starts with `/*!`, which most minifiers keep) and copy its notices into your application's documentation.
+
 ## Support
 
 - Documentation: [doc.tib.finance](https://doc.tib.finance)

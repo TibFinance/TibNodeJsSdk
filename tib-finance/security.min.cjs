@@ -1,7 +1,117 @@
-﻿/**
- * TIB Finance Security Library
- * Cryptographic utilities for RSA/AES key exchange and data encryption.
- * Copyright (c) TIB Finance 2026. All rights reserved.
+﻿/*!
+ * tib-finance/security.min.cjs
+ * @license CPOL-1.02, with the third-party notices below
+ *
+ * This file is not covered by the MIT License that applies to the rest of
+ * the TIB Finance SDK.
+ *
+ * It is a modified copy of the "Jocys.com JavaScript.NET Classes",
+ * Copyright (c) 2007 Evaldas Jocys (https://www.jocys.com,
+ * https://github.com/JocysCom/JsClasses), licensed under the
+ * Code Project Open License (CPOL) 1.02:
+ *   https://spdx.org/licenses/CPOL-1.02.html
+ *   (originally published at https://www.codeproject.com/info/cpol10.aspx)
+ * This file may be used and distributed only under the terms of that
+ * license. The parts listed below also keep their own notices.
+ *
+ * CPOL section 6 disclaimer, which must be passed on with every copy:
+ * THIS WORK IS PROVIDED "AS IS", "WHERE IS" AND "AS AVAILABLE", WITHOUT ANY
+ * EXPRESS OR IMPLIED WARRANTIES OR CONDITIONS OR GUARANTEES. YOU, THE USER,
+ * ASSUME ALL RISK IN ITS USE, INCLUDING COPYRIGHT INFRINGEMENT, PATENT
+ * INFRINGEMENT, SUITABILITY, ETC. AUTHOR EXPRESSLY DISCLAIMS ALL EXPRESS,
+ * IMPLIED OR STATUTORY WARRANTIES OR CONDITIONS, INCLUDING WITHOUT
+ * LIMITATION, WARRANTIES OR CONDITIONS OF MERCHANTABILITY, MERCHANTABLE
+ * QUALITY OR FITNESS FOR A PARTICULAR PURPOSE, OR ANY WARRANTY OF TITLE OR
+ * NON-INFRINGEMENT, OR THAT THE WORK (OR ANY PORTION THEREOF) IS CORRECT,
+ * USEFUL, BUG-FREE OR FREE OF VIRUSES. YOU MUST PASS THIS DISCLAIMER ON
+ * WHENEVER YOU DISTRIBUTE THE WORK OR DERIVATIVE WORKS.
+ *
+ * How this copy differs from the original. The first of these changes
+ * dates from 2021 or earlier, the last from November 2026:
+ * - Selected classes were combined into this single file and minified.
+ *   Minification removed the original comments and notices; the notices
+ *   are reproduced below.
+ * - Some classes were removed and the code was re-indented.
+ * - A CommonJS export (exports.System) was added at the end of the file.
+ * - In November 2026, every use of Math.random() was replaced with the
+ *   platform's cryptographically secure random number generator, through
+ *   two new functions, System.GetRandomValues and System.SecureRandom
+ *   (used by System.Guid.NewGuid, System.Random and the big-integer
+ *   random number routines), and the routine that fills a big integer
+ *   with random bits now uses every bit of each word.
+ *
+ * The library includes code from the following sources:
+ *
+ * (1) AES (RijndaelManaged), recreated as a JavaScript class by Evaldas Jocys.
+ *     Original code: Copyright 2005 Herbert Hanewinkel, www.haneWIN.de
+ *     version 1.1, check www.haneWIN.de for the latest version
+ *     This software is provided as-is, without express or implied warranty.
+ *     Permission to use, copy, modify, distribute or sell this software, with or
+ *     without fee, for any purpose and by any individual or organization, is hereby
+ *     granted, provided that the above copyright notice and this paragraph appear
+ *     in all copies. Distribution as a part of an application or binary must
+ *     include the above copyright notice in the documentation and/or other
+ *     materials provided with the application or distribution.
+ *
+ * (2) SHA-1 and HMAC-SHA1: A JavaScript implementation of the Secure Hash
+ *     Algorithm, SHA-1, as defined in FIPS PUB 180-1.
+ *     Version 2.1a Copyright Paul Johnston 2000 - 2002.
+ *     Other contributors: Greg Holt, Andrew Kepert, Ydnar, Lostinet.
+ *     Distributed under the BSD License; see http://pajhome.org.uk/crypt/md5
+ *
+ * (3) Base64 encoding (System.Convert), based on MiGBase64:
+ *     Copyright (c) 2004, Mikael Grev, MiG InfoCom AB. All rights reserved.
+ *
+ *     For (2) and (3), BSD License:
+ *     Redistribution and use in source and binary forms, with or without
+ *     modification, are permitted provided that the following conditions are met:
+ *     Redistributions of source code must retain the above copyright notice, this
+ *     list of conditions and the following disclaimer. Redistributions in binary
+ *     form must reproduce the above copyright notice, this list of conditions and
+ *     the following disclaimer in the documentation and/or other materials
+ *     provided with the distribution. Neither the name of the author (for (3),
+ *     the MiG InfoCom AB) nor the names of its contributors may be used to
+ *     endorse or promote products derived from this software without specific
+ *     prior written permission.
+ *     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ *     AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ *     IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ *     ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ *     LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ *     CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ *     SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ *     INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ *     CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ *     ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *     POSSIBILITY OF SUCH DAMAGE.
+ *
+ * (4) Rfc2898DeriveBytes and CryptoStream, ported from Mono
+ *     (authors Thomas Neidhart, Sebastien Pouliot):
+ *     (C) 2002, 2003 Motus Technologies Inc. (http://www.motus.com)
+ *     Copyright (C) 2004-2005 Novell, Inc (http://www.novell.com)
+ * (5) Parts of System.BigInt and SHA-1, refactored from the Microsoft .NET
+ *     Framework: Copyright (c) Microsoft Corporation.
+ *
+ *     For (4) and (5), MIT License:
+ *     Permission is hereby granted, free of charge, to any person obtaining
+ *     a copy of this software and associated documentation files (the
+ *     "Software"), to deal in the Software without restriction, including
+ *     without limitation the rights to use, copy, modify, merge, publish,
+ *     distribute, sublicense, and/or sell copies of the Software, and to
+ *     permit persons to whom the Software is furnished to do so, subject to
+ *     the following conditions:
+ *     The above copyright notice and this permission notice shall be
+ *     included in all copies or substantial portions of the Software.
+ *     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *     EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ *     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *     NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ *     LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ *     OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ *     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * (6) Big Integer Library v. 5.4, Leemon Baird, www.leemon.com, which its
+ *     author placed in the public domain.
  */
 var System = {},
     Events, Trace, property, name;
