@@ -13,6 +13,11 @@ const axios = require("axios");
 const system = SecurityMin.System;
 const security = SecurityMin.System.Security;
 
+// Size of the RSA key pair made for each call; it protects the server's half of the
+// symmetric key. At 1024 bits the XML text, after the 16-byte client half, fits in one
+// block of the server's RSA-3072 key (259 of 373 bytes).
+const CLIENT_RSA_KEY_SIZE = 1024;
+
 
 class CryptoCaller {
 
@@ -46,7 +51,7 @@ class CryptoCaller {
       serverPublicKey: getPublicKeyResult.PublicKeyXmlString, //Public key content
       callNode: getPublicKeyResult.NodeAnswered, //For call affinity
       publicKeyToken: getPublicKeyResult.KeyToken, //Public Key Token ID
-      rsaProvider: new security.Cryptography.RSACryptoServiceProvider(512), //Create a local provider to create a new asymetric key pair to allow the server to crypte it's symetric key'
+      rsaProvider: CryptoCaller.createClientRsaProvider(), //A new asymmetric key pair, with which the server encrypts its half of the symmetric key
       symetricKeyClientPart: CryptoCaller.randomArray(16, 255), //Half of the symetric key (CLIENT).
     };
     //Create the rsa provider from the server side received key
@@ -144,6 +149,103 @@ class CryptoCaller {
   //Tools
   static randomArray(length, max) {
     return Array.from(crypto.randomBytes(length));
+  }
+
+  /**
+   * Create the client RSA key pair with Node's crypto module and load it into the
+   * security library, which decrypts the server's half of the symmetric key with it.
+   * Where Node cannot make the key, the security library makes it itself.
+   *
+   * @returns An RSACryptoServiceProvider holding the new key pair
+   */
+  static createClientRsaProvider() {
+    var der;
+    try {
+      der = crypto.generateKeyPairSync("rsa", {
+        modulusLength: CLIENT_RSA_KEY_SIZE,
+        publicExponent: 0x10001,
+        privateKeyEncoding: { type: "pkcs1", format: "der" },
+      }).privateKey;
+    } catch (error) {
+      // The library's key comes from the same secure random source, but takes about
+      // half a second to make in JavaScript at 1024 bits.
+      return new security.Cryptography.RSACryptoServiceProvider(1024);
+    }
+    // PKCS#1 RSAPrivateKey: version, modulus, exponent, d, p, q, dp, dq, inverseQ.
+    var k = CryptoCaller.readDerIntegers(der);
+    var p = k[4], q = k[5], dp = k[6], dq = k[7], inverseQ = k[8];
+    var toBigInt = function (bytes) {
+      return BigInt("0x" + Buffer.from(bytes).toString("hex"));
+    };
+    if (toBigInt(p) < toBigInt(q)) {
+      // The library's CRT decryption needs p > q: swap the primes and recompute q^-1 mod p.
+      [p, q, dp, dq] = [q, p, dq, dp];
+      var hex = CryptoCaller.modInverse(toBigInt(q), toBigInt(p)).toString(16);
+      inverseQ = Buffer.from(hex.length % 2 ? "0" + hex : hex, "hex");
+    }
+    var base64 = function (bytes) {
+      return Buffer.from(bytes).toString("base64");
+    };
+    var provider = new security.Cryptography.RSACryptoServiceProvider();
+    provider.FromXmlString(
+      "<RSAKeyValue><Modulus>" + base64(k[1]) + "</Modulus><Exponent>" + base64(k[2]) +
+        "</Exponent><P>" + base64(p) + "</P><Q>" + base64(q) + "</Q><DP>" + base64(dp) +
+        "</DP><DQ>" + base64(dq) + "</DQ><InverseQ>" + base64(inverseQ) + "</InverseQ><D>" +
+        base64(k[3]) + "</D></RSAKeyValue>"
+    );
+    return provider;
+  }
+
+  /**
+   * Read the INTEGER values of a DER SEQUENCE, without their sign bytes.
+   */
+  static readDerIntegers(der) {
+    var position = 0;
+    var readLength = function () {
+      var length = der[position++];
+      if (length & 0x80) {
+        var count = length & 0x7f;
+        for (length = 0; count > 0; count--) {
+          length = length * 256 + der[position++];
+        }
+      }
+      return length;
+    };
+    if (der[position++] !== 0x30) {
+      throw new Error("Unexpected RSA key encoding");
+    }
+    readLength();
+    var values = [];
+    while (position < der.length) {
+      if (der[position++] !== 0x02) {
+        throw new Error("Unexpected RSA key encoding");
+      }
+      var length = readLength();
+      var value = der.subarray(position, position + length);
+      position += length;
+      while (value.length > 1 && value[0] === 0) {
+        value = value.subarray(1);
+      }
+      values.push(value);
+    }
+    return values;
+  }
+
+  /**
+   * The inverse of a modulo m (BigInt values), by the extended Euclidean algorithm.
+   */
+  static modInverse(a, m) {
+    var r0 = m, r1 = a % m, t0 = BigInt(0), t1 = BigInt(1), quotient, next;
+    while (r1 !== BigInt(0)) {
+      quotient = r0 / r1;
+      next = r0 - quotient * r1;
+      r0 = r1;
+      r1 = next;
+      next = t0 - quotient * t1;
+      t0 = t1;
+      t1 = next;
+    }
+    return ((t0 % m) + m) % m;
   }
 
   /**

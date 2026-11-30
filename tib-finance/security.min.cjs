@@ -307,7 +307,7 @@ for (property in System.Type = function () {
             }
         }, this.InitializeClass.apply(this, arguments)
     }, System.Type.RegisterClass("System.Guid"), System.Guid.Empty = new System.Guid("00000000-0000-0000-0000-000000000000"), System.Guid.NewGuid = function () {
-        for (var t, e = [], r = 0; r < 16; r++) t = Math.floor(255 * Math.random()), e.push(t);
+        for (var t, e = [], r = 0; r < 16; r++) t = Math.floor(255 * System.SecureRandom()), e.push(t);
         return new System.Guid(e)
     }, System.Math = System.Math ? System.Math : {}, System.Math.ShiftRight = function (t, e) {
         var r = Math.pow(2, e);
@@ -317,6 +317,13 @@ for (property in System.Type = function () {
         return (t - (t & r - 1)) / r
     }, System.Math.ShiftLeft = function (t, e) {
         return t * Math.pow(2, e)
+    }, System.GetRandomValues = function (t) {
+        if ("undefined" != typeof crypto && crypto.getRandomValues) return crypto.getRandomValues(t);
+        if ("function" == typeof require) return require("crypto").randomFillSync(t);
+        throw new Error("No cryptographically secure random number generator is available.")
+    }, System.SecureRandom = function () {
+        var t = System.GetRandomValues(new Uint32Array(2));
+        return (t[0] * 2097152 + (t[1] >>> 11)) / 9007199254740992
     }, System.Random = function () {
         this.Next = function () {}, this.Next = function (t, e) {
             switch (arguments.length) {
@@ -332,7 +339,7 @@ for (property in System.Type = function () {
                     return 0
             }
             var r = t;
-            return e > t && (r = Math.floor(Math.random() * (e - t)) + t), r
+            return e > t && (r = Math.floor(System.SecureRandom() * (e - t)) + t), r
         }, this.NextBytes = function (t) {
             for (var e = t.length, r = 0; r < e; r++) t[r] = this.Next(0, 256);
             return t
@@ -1588,14 +1595,14 @@ System.Text.HtmlDecode = function (n) {
             for (pows = new Array(512), a = 0; a < 512; a++) pows[a] = Math.pow(2, a / 511 - 1);
         if (.1, 20, recLimit = 20, s_i2.length != t.length && (s_i2 = U(t), s_R = U(t), s_n1 = U(t), s_r2 = U(t), s_d = U(t), s_x1 = U(t), s_x2 = U(t), s_b = U(t), s_n = U(t), s_i = U(t), s_rm = U(t), s_q = U(t), s_a = U(t), s_aa = U(t)), n <= recLimit) {
             for (s = (1 << (n + 2 >> 1)) - 1, L(t, 0), o = 1; o;)
-                for (o = 0, t[0] = 1 | 1 << n - 1 | Math.floor(Math.random() * (1 << n)), a = 1; a < primes.length && (primes[a] & s) == primes[a]; a++)
+                for (o = 0, t[0] = 1 | 1 << n - 1 | Math.floor(System.SecureRandom() * (1 << n)), a = 1; a < primes.length && (primes[a] & s) == primes[a]; a++)
                     if (0 == t[0] % primes[a]) {
                         o = 1;
                         break
                     } M(t)
         } else {
             if (y = .1 * n * n, n > 40)
-                for (h = 1; n - n * h <= 20;) h = pows[Math.floor(512 * Math.random())];
+                for (h = 1; n - n * h <= 20;) h = pows[Math.floor(512 * System.SecureRandom())];
             else h = .5;
             for (c = Math.floor(h * n) + 1, g(s_q, c), L(s_i2, 0), s_i2[Math.floor((n - 2) / lt)] |= 1 << (n - 2) % lt, b(s_i2, s_q, s_i, s_rm), l = i(s_i);;) {
                 for (; C(s_R, l, 0), !E(s_i, s_R););
@@ -1620,7 +1627,7 @@ System.Text.HtmlDecode = function (n) {
 
     function C(t, e, r) {
         for (var n, i = 0; i < t.length; i++) t[i] = 0;
-        for (n = Math.floor((e - 1) / lt) + 1, i = 0; i < n; i++) t[i] = Math.floor(Math.random() * (1 << lt - 1));
+        for (n = Math.floor((e - 1) / lt) + 1, i = 0; i < n; i++) t[i] = Math.floor(System.SecureRandom() * (1 << lt));
         t[n - 1] &= (2 << (e - 1) % lt) - 1, 1 == r && (t[n - 1] |= 1 << (e - 1) % lt)
     }
 
